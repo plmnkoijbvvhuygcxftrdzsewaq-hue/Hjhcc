@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Stay Hard - Ultimate Life OS v.Infinite</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            --bg-color: #020204;
+            --card-bg: rgba(18, 18, 24, 0.95);
+            --primary-blue: #00f0ff;
+            --secondary-purple: #bc13fe;
+            --text-color: #e0e0e0;
+            --success-green: #00ff9d;
+            --danger-red: #ff2a6d;
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --font-main: 'Vazirmatn', sans-serif;
+            --font-mono: 'Courier New', monospace;
+        }
+
+        * { box-sizing: border-box; outline: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            margin: 0; height: 100vh; display: flex; flex-direction: column;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 240, 255, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(188, 19, 254, 0.05) 0%, transparent 20%),
+                linear-gradient(to bottom, #050507, #020204);
+            overflow: hidden;
+        }
+
+        /* Main Content Area with Massive Bottom Padding */
+        .main-content { 
+            flex-grow: 1; overflow-y: auto; padding: 25px; 
+            padding-bottom: 140px; /* Increased significantly to clear the menu */
+            scroll-behavior: smooth;
+        }
+        
+        /* Custom Scrollbar */
+        .main-content::-webkit-scrollbar { width: 4px; }
+        .main-content::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+
+        .page { display: none; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .page.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Header & Date */
+        .header { text-align: center; margin-bottom: 30px; position: relative; }
+        .date-display { 
+            background: rgba(0, 240, 255, 0.08); color: var(--primary-blue); 
+            padding: 6px 18px; border-radius: 20px; font-size: 0.85rem; 
+            display: inline-block; margin-bottom: 15px; border: 1px solid rgba(0, 240, 255, 0.2);
+            font-family: var(--font-mono); letter-spacing: 1px;
+        }
+        .level-badge { 
+            font-size: 5.5rem; font-weight: 900; color: transparent; 
+            -webkit-text-stroke: 2px var(--primary-blue); 
+            text-shadow: 0 0 40px rgba(0, 240, 255, 0.3); margin: 0; line-height: 1;
+            position: relative;
+        }
+        .rank-title { 
+            color: var(--secondary-purple); font-size: 1rem; letter-spacing: 4px; 
+            font-weight: 800; margin-top: 10px; text-transform: uppercase; 
+            background: linear-gradient(90deg, transparent, rgba(188, 19, 254, 0.2), transparent);
+            padding: 5px 0;
+        }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 25px; }
+        .stat-card { 
+            background: var(--card-bg); padding: 20px; border-radius: 20px; text-align: center; 
+            border: 1px solid var(--glass-border); backdrop-filter: blur(10px);
+            transition: transform 0.2s, border-color 0.2s;
+            position: relative; overflow: hidden;
+        }
+        .stat-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--primary-blue), var(--secondary-purple));
+            opacity: 0.5;
+        }
+        .stat-card:hover { transform: translateY(-3px); border-color: var(--primary-blue); }
+        .stat-value { font-size: 2rem; font-weight: 800; color: white; font-family: var(--font-mono); }
+        .stat-label { font-size: 0.8rem; color: #888; margin-top: 8px; letter-spacing: 1px; }
+
+        /* XP Bar */
+        .xp-container { 
+            background: var(--card-bg); padding: 20px; border-radius: 20px; 
+            border: 1px solid var(--glass-border); margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .progress-bar { height: 12px; background: #111; border-radius: 6px; overflow: hidden; margin-top: 12px; position: relative; }
+        .progress-fill { 
+            height: 100%; background: linear-gradient(90deg, var(--primary-blue), var(--secondary-purple)); 
+            width: 0%; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: 0 0 15px var(--primary-blue); position: relative;
+        }
+        .progress-fill::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: translateX(-100%); animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer { 100% { transform: translateX(100%); } }
+
+        /* Workout & Life Cards */
+        .section-title { 
+            color: var(--text-color); font-size: 1.2rem; margin: 35px 0 20px 0; 
+            border-right: 5px solid var(--primary-blue); padding-right: 15px;
+            font-weight: 800; display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .card {
+            background: var(--card-bg); padding: 20px; border-radius: 18px;
+            border: 1px solid var(--glass-border); margin-bottom: 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.3s; position: relative;
+        }
+        .card:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.03); }
+
+        .time-input-group { display: flex; align-items: center; gap: 10px; }
+        input[type="time"], input[type="number"] {
+            background: rgba(0,0,0,0.3); border: 1px solid #333;
+            color: white; padding: 10px; border-radius: 10px; font-family: var(--font-main);
+            font-size: 1rem;
+        }
+
+        .btn-action {
+            background: rgba(255,255,255,0.05); border: 1px solid #333; color: #aaa;
+            padding: 10px 15px; border-radius: 10px; cursor: pointer; font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .btn-action:hover { background: var(--primary-blue); color: black; border-color: var(--primary-blue); }
+        .btn-action.active { background: var(--success-green); color: black; border-color: var(--success-green); }
+
+        /* History List */
+        .history-item {
+            background: rgba(255,255,255,0.02); padding: 15px; margin-bottom: 10px;
+            border-radius: 12px; border-right: 3px solid var(--secondary-purple);
+            display: flex; justify-content: space-between; font-size: 0.9rem;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Timer */
+        .timer-box {
+            background: linear-gradient(145deg, #0a0a0f, #050507); padding: 30px; border-radius: 24px; text-align: center;
+            border: 1px solid var(--primary-blue); margin-bottom: 25px;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.1); position: relative; overflow: hidden;
+        }
+        .timer-val { font-size: 3.5rem; font-weight: bold; font-family: var(--font-mono); color: var(--primary-blue); text-shadow: 0 0 20px rgba(0, 240, 255, 0.5); }
+
+        /* System Logs (For Volume & Detail) */
+        .system-logs {
+            background: #000; padding: 15px; border-radius: 12px; font-family: var(--font-mono);
+            font-size: 0.7rem; color: #555; height: 150px; overflow-y: auto; margin-top: 30px;
+            border: 1px solid #222; box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+        .log-entry { margin-bottom: 6px; border-bottom: 1px solid #111; padding-bottom: 4px; display: flex; }
+        .log-time { color: var(--primary-blue); margin-left: 10px; min-width: 60px; }
+        .log-msg { color: #888; }
+
+        /* Bottom Nav (Floating & Centered Home) */
+        .bottom-nav {
+            position: fixed; bottom: 20px; left: 20px; right: 20px;
+            background: rgba(10, 10, 15, 0.95); backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); border-radius: 30px;
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 10px 0; z-index: 100;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+        
+        .nav-item { 
+            color: #666; text-align: center; font-size: 0.7rem; cursor: pointer; 
+            flex-grow: 1; transition: all 0.3s; display: flex; flex-direction: column; align-items: center;
+        }
+        .nav-item.active { color: var(--primary-blue); }
+        .nav-icon svg { width: 24px; height: 24px; fill: currentColor; margin-bottom: 5px; transition: transform 0.3s; }
+        .nav-item:hover .nav-icon svg { transform: scale(1.2); }
+
+        /* Center Home Button Special Style */
+        .nav-item.center-btn {
+            transform: translateY(-20px);
+            background: linear-gradient(145deg, #1a1a2e, #0f0f13);
+            width: 65px; height: 65px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-blue);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+            justify-content: center;
+            color: var(--primary-blue);
+        }
+        .nav-item.center-btn .nav-icon svg { width: 32px; height: 32px; margin: 0; }
+
+        .notification {
+            position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-100px);
+            background: var(--primary-blue); color: black; padding: 12px 25px; border-radius: 50px;
+            font-weight: 800; z-index: 1000; transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+        .notification.show { transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+
+<div class="notification" id="notification">System Message</div>
+
+<!-- HOME PAGE -->
+<div id="home" class="page active main-content">
+    <div class="header">
+        <div class="date-display" id="persianDate">LOADING DATE...</div>
+        <h1 class="level-badge" id="userLevel">1</h1>
+        <div class="rank-title">PLAYER</div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value" id="strength">10</div><div class="stat-label">قدرت (STR)</div></div>
+        <div class="stat-card"><div class="stat-value" id="agility">10</div><div class="stat-label">چابکی (AGI)</div></div>
+        <div class="stat-card"><div class="stat-value" id="stamina">10</div><div class="stat-label">استقامت (VIT)</div></div>
+        <div class="stat-card"><div class="stat-value" id="sense">10</div><div class="stat-label">حس (SENSE)</div></div>
+    </div>
+
+    <div class="xp-container">
+        <div style="display:flex; justify-content:space-between; color:var(--primary-blue); font-size:0.9rem; font-weight:bold;">
+            <span>LEVEL PROGRESS (x2 DIFFICULTY)</span>
+            <span id="xpText">0 / 200</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="xpBar"></div></div>
+    </div>
+
+    <div class="section-title">وضعیت امروز <span style="font-size:0.8rem; color:#666;">LIVE STATUS</span></div>
+    <div class="card">
+        <div>
+            <div style="font-weight:bold; font-size:1.1rem;">ماموریت‌های ورزشی</div>
+            <div style="font-size:0.8rem; color:#888; margin-top:5px;">پروتکل روزانه</div>
+        </div>
+        <div style="color:var(--success-green); font-size:1.5rem; font-weight:bold;" id="workoutStatus">0 / 6</div>
+    </div>
+    <div class="card">
+        <div>
+            <div style="font-weight:bold; font-size:1.1rem;">امتیاز خواب دیشب</div>
+            <div style="font-size:0.8rem; color:#888; margin-top:5px;">ریکاوری سیستم</div>
+        </div>
+        <div style="color:var(--secondary-purple); font-size:1.5rem; font-weight:bold;" id="sleepStatusDisplay">0 XP</div>
+    </div>
+</div>
+
+<!-- WORKOUT PAGE -->
+<div id="workout" class="page main-content">
+    <div class="timer-box">
+        <div style="color:#888; font-size:0.8rem; margin-bottom:10px; letter-spacing:2px;">CHRONOMETER SYSTEM</div>
+        <div class="timer-val" id="mainTimer">00:00</div>
+        <div style="margin-top:20px; display:flex; gap:15px; justify-content:center;">
+            <button class="btn-action" onclick="startTimer()">▶ شروع</button>
+            <button class="btn-action" onclick="stopTimer()">⏸ توقف</button>
+            <button class="btn-action" onclick="resetTimer()">↺ ریست</button>
+        </div>
+    </div>
+
+    <div class="section-title">پروتکل تمرینی هوشمند</div>
+    <div id="stepsContainer"></div>
+</div>
+
+<!-- LIFE PAGE -->
+<div id="life" class="page main-content">
+    <div class="section-title">مدیریت انرژی و خواب</div>
+    
+    <div class="card" style="display:block;">
+        <div style="margin-bottom:15px; font-size:1rem; color:white;">🌙 چرخه خواب شبانه</div>
+        <div style="display:flex; gap:15px; align-items:center; justify-content:space-between;">
+            <div style="text-align:center;">
+                <div style="font-size:0.7rem; color:#888; margin-bottom:5px;">بیداری</div>
+                <input type="time" id="wakeTime" onchange="calculateSleepXP()">
+            </div>
+            <div style="color:#555;">تا</div>
+            <div style="text-align:center;">
+                <div style="font-size:0.7rem; color:#888; margin-bottom:5px;">خواب</div>
+                <input type="time" id="sleepTime" onchange="calculateSleepXP()">
+            </div>
+        </div>
+        <div id="sleepResult" style="margin-top:15px; font-size:0.85rem; color:var(--primary-blue); text-align:center;"></div>
+    </div>
+
+    <div class="card" style="display:block; border-color:var(--secondary-purple); background:rgba(188, 19, 254, 0.05);">
+        <div style="margin-bottom:15px; font-size:1rem; color:var(--secondary-purple);">⚡ چرت صبحگاهی (Power Nap)</div>
+        <div style="display:flex; gap:10px; align-items:center; justify-content:space-between;">
+            <input type="time" id="napTime" style="flex-grow:1;">
+            <button class="btn-action" onclick="claimNap()">ثبت (+15 XP)</button>
+        </div>
+        <div style="font-size:0.7rem; color:#888; margin-top:10px;">حداکثر ۲۰ دقیقه برای بهترین نتیجه</div>
+    </div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div id="history" class="page main-content">
+    <div class="section-title">تاریخچه فعالیت‌ها <span style="font-size:0.8rem; color:#666;">PERMANENT LOG</span></div>
+    <div id="historyList"></div>
+    
+    <div class="section-title">لاگ‌های سیستم</div>
+    <div class="system-logs" id="systemLogs">
+        <!-- Logs injected by JS -->
+    </div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div id="settings" class="page main-content">
+    <div class="section-title">تنظیمات سیستم</div>
+    <button class="card" style="width:100%; cursor:pointer; background:rgba(255,255,255,0.05);" onclick="resetDailyStats()">
+        🔄 ریست آمار روزانه (حفظ تاریخچه)
+    </button>
+    <button class="card" style="width:100%; border-color:var(--danger-red); color:var(--danger-red); cursor:pointer; background:rgba(255,42,109,0.05);" onclick="hardReset()">
+        ⚠️ حذف کامل اکانت (غیرقابل بازگشت)
+    </button>
+    
+    <div style="margin-top:30px; text-align:center; color:#444; font-size:0.7rem;">
+        Stay Hard App v.Infinite<br>Built for Hunters
+    </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+    <div class="nav-item" onclick="switchPage('workout', this)">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22 14.86 20.57 16.29 22 18.43 19.86 19.86 21.29 21.29 19.86l-1.43-1.43L21.29 17l-1.43-1.43z"/></svg></span>تمرین
+    </div>
+    <div class="nav-item" onclick="switchPage('life', this)">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></span>زندگی
+    </div>
+    
+    <!-- CENTER HOME BUTTON -->
+    <div class="nav-item center-btn active" onclick="switchPage('home', this)">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span>
+    </div>
+
+    <div class="nav-item" onclick="switchPage('history', this)">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></span>تاریخچه
+    </div>
+    <div class="nav-item" onclick="switchPage('settings', this)">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span>تنظیمات
+    </div>
+</div>
+
+<script>
+    // --- AI SCALING ENGINE ---
+    function getDifficultyConfig(level) {
+        if (level < 5) return { name: "NOVICE", pushups: 10, run: 1.0, xpMult: 1 };
+        if (level < 10) return { name: "ROOKIE", pushups: 20, run: 2.0, xpMult: 1.2 };
+        if (level < 20) return { name: "HUNTER", pushups: 40, run: 3.5, xpMult: 1.5 };
+        if (level < 40) return { name: "ELITE", pushups: 70, run: 5.0, xpMult: 2 };
+        return { name: "NATIONAL", pushups: 100, run: 10.0, xpMult: 3 };
+    }
+
+    // --- GAME STATE ---
+    let gameState = {
+        level: 1, currentXP: 0, xpToNextLevel: 200, // Doubled XP requirement
+        stats: { str: 10, agi: 10, vit: 10, sense: 10 },
+        history: [], completedSteps: [],
+        sleepData: { wake: "", sleep: "", napClaimed: false },
+        lastLogin: new Date().toDateString()
+    };
+
+    // Load or Init
+    if(localStorage.getItem('stayHard_vInfinite')) gameState = JSON.parse(localStorage.getItem('stayHard_vInfinite'));
+
+    // Daily Reset Logic (Keep History)
+    if(gameState.lastLogin !== new Date().toDateString()) {
+        gameState.completedSteps = [];
+        gameState.sleepData.napClaimed = false;
+        gameState.lastLogin = new Date().toDateString();
+        addLog("SYSTEM", "Daily reset initiated. History preserved.");
+        localStorage.setItem('stayHard_vInfinite', JSON.stringify(gameState));
+    }
+
+    const config = getDifficultyConfig(gameState.level);
+    let timerInterval, seconds = 0;
+
+    // --- EXERCISE DATABASE ---
+    const protocolSteps = [
+        { id: 'warmup', title: 'گرم کردن پویا', xp: 50, desc: 'چرخش مفاصل، Leg Swings، High Knees' },
+        { id: 'run', title: `دویدن (${config.run} km)`, xp: 100 * config.xpMult, desc: `مسافت ${config.run} کیلومتر. تنفس ریتم 2:2.` },
+        { id: 'pushup', title: `شنا (${config.pushups} تکرار)`, xp: 80 * config.xpMult, desc: `${config.pushups} تکرار کامل. فرم صحیح الزامی.` },
+        { id: 'situp', title: 'درازنشست ایزومتریک', xp: 60 * config.xpMult, desc: '۴ ست × ۵ تکرار (۵ ثانیه مکث).' },
+        { id: 'squat', title: 'اسکوات ایزومتریک', xp: 60 * config.xpMult, desc: '۲۰ تکرار × ۷ ثانیه مکث.' },
+        { id: 'cooldown', title: 'سرد کردن', xp: 20, desc: 'کشش ایستا و حالت کودک.' }
+    ];
+
+    // --- CORE FUNCTIONS ---
+    function init() {
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('persianDate').innerText = new Date().toLocaleDateString('fa-IR', dateOptions);
+        
+        if(gameState.sleepData.wake) document.getElementById('wakeTime').value = gameState.sleepData.wake;
+        if(gameState.sleepData.sleep) document.getElementById('sleepTime').value = gameState.sleepData.sleep;
+        
+        calculateSleepXP();
+        updateUI();
+        addLog("SYSTEM", "Interface loaded successfully.");
+    }
+
+    function updateUI() {
+        document.getElementById('userLevel').innerText = gameState.level;
+        document.querySelector('.rank-title').innerText = `RANK ${config.name}`;
+        
+        document.getElementById('strength').innerText = gameState.stats.str;
+        document.getElementById('agility').innerText = gameState.stats.agi;
+        document.getElementById('stamina').innerText = gameState.stats.vit;
+        document.getElementById('sense').innerText = gameState.stats.sense;
+
+        const pct = Math.min((gameState.currentXP / gameState.xpToNextLevel) * 100, 100);
+        document.getElementById('xpBar').style.width = `${pct}%`;
+        document.getElementById('xpText').innerText = `${Math.floor(gameState.currentXP)} / ${gameState.xpToNextLevel}`;
+
+        document.getElementById('workoutStatus').innerText = `${gameState.completedSteps.length} / ${protocolSteps.length}`;
+
+        renderSteps();
+        renderHistory();
+        localStorage.setItem('stayHard_vInfinite', JSON.stringify(gameState));
+    }
+
+    function renderSteps() {
+        const container = document.getElementById('stepsContainer');
+        container.innerHTML = '';
+        protocolSteps.forEach(step => {
+            const isDone = gameState.completedSteps.includes(step.id);
+            container.innerHTML += `
+                <div class="card">
+                    <div style="flex-grow:1;">
+                        <div style="font-weight:bold; font-size:1.1rem; color:white;">${step.title}</div>
+                        <div style="font-size:0.8rem; color:#888; margin-top:5px;">${step.desc}</div>
+                    </div>
+                    <button class="btn-action ${isDone ? 'active' : ''}" onclick="completeStep('${step.id}', ${step.xp})">
+                        ${isDone ? 'تکمیل شد' : 'ثبت'}
+                    </button>
+                </div>`;
+        });
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('historyList');
+        if(gameState.history.length === 0) {
+            list.innerHTML = '<div style="text-align:center; color:#555; margin-top:20px;">تاریخچه خالی است</div>';
+            return;
+        }
+        list.innerHTML = '';
+        // Show last 50 items to prevent lag
+        gameState.history.slice().reverse().slice(0, 50).forEach(h => {
+            list.innerHTML += `
+                <div class="history-item">
+                    <span>${h.title}</span>
+                    <span style="color:var(--success-green); font-family:var(--font-mono);">+${h.xp} XP</span>
+                </div>`;
+        });
+    }
+
+    function completeStep(id, xp) {
+        if(!gameState.completedSteps.includes(id)) {
+            gameState.completedSteps.push(id);
+            addXP(xp, `تمرین: ${id}`);
+            showNotification(`ماموریت تکمیل شد! +${Math.floor(xp)} XP`);
+            addLog("WORKOUT", `Step ${id} completed. XP gained.`);
+            updateUI();
+        }
+    }
+
+    function addXP(amount, title) {
+        gameState.currentXP += amount;
+        gameState.history.push({ title: title || "Activity", xp: Math.floor(amount), date: new Date().toLocaleDateString('fa-IR') });
+        
+        if(gameState.currentXP >= gameState.xpToNextLevel) {
+            gameState.level++;
+            gameState.currentXP -= gameState.xpToNextLevel;
+            gameState.xpToNextLevel = Math.floor(gameState.xpToNextLevel * 1.2);
+            gameState.stats.str += 5; gameState.stats.agi += 5; gameState.stats.vit += 5;
+            showNotification(`🎉 LEVEL UP! سطح ${gameState.level}`);
+            addLog("SYSTEM", `LEVEL UP! Player reached level ${gameState.level}`);
+            location.reload();
+        }
+        updateUI();
+    }
+
+    // --- SLEEP LOGIC ---
+    function calculateSleepXP() {
+        const wake = document.getElementById('wakeTime').value;
+        const sleep = document.getElementById('sleepTime').value;
+        gameState.sleepData.wake = wake;
+        gameState.sleepData.sleep = sleep;
+
+        if(wake && sleep) {
+            let wakeDate = new Date(`2000-01-01T${wake}`);
+            let sleepDate = new Date(`2000-01-01T${sleep}`);
+            if (sleepDate > wakeDate) sleepDate.setDate(sleepDate.getDate() - 1); // Previous night
+            
+            let diffMs = wakeDate - sleepDate;
+            let diffHrs = diffMs / (1000 * 60 * 60);
+            
+            document.getElementById('sleepResult').innerText = `مدت خواب: ${diffHrs.toFixed(1)} ساعت`;
+
+            if(diffHrs >= 6) {
+                document.getElementById('sleepStatusDisplay').innerText = "50 XP (عالی)";
+            } else {
+                document.getElementById('sleepStatusDisplay').innerText = "0 XP (کم)";
+            }
+        }
+        localStorage.setItem('stayHard_vInfinite', JSON.stringify(gameState));
+    }
+
+    function claimNap() {
+        if(!gameState.sleepData.napClaimed) {
+            gameState.sleepData.napClaimed = true;
+            addXP(15, "چرت صبحگاهی");
+            showNotification("چرت ثبت شد! +15 XP");
+            addLog("LIFE", "Power nap claimed.");
+        } else {
+            showNotification("شما امروز چرت خود را گرفته‌اید.");
+        }
+    }
+
+    // --- TIMER ---
+    function startTimer() {
+        if(timerInterval) return;
+        addLog("TOOL", "Chronometer started.");
+        timerInterval = setInterval(() => {
+            seconds++;
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            document.getElementById('mainTimer').innerText = `${m}:${s}`;
+        }, 1000);
+    }
+    function stopTimer() { clearInterval(timerInterval); timerInterval = null; addLog("TOOL", "Chronometer paused."); }
+    function resetTimer() { stopTimer(); seconds = 0; document.getElementById('mainTimer').innerText = "00:00"; addLog("TOOL", "Chronometer reset."); }
+
+    // --- SYSTEM LOGS ---
+    function addLog(type, msg) {
+        const logs = document.getElementById('systemLogs');
+        const time = new Date().toLocaleTimeString('fa-IR');
+        const entry = document.createElement('div');
+        entry.className = 'log-entry';
+        entry.innerHTML = `<span class="log-time">[${time}]</span> <span style="color:var(--primary-blue); margin:0 5px;">${type}:</span> <span class="log-msg">${msg}</span>`;
+        logs.prepend(entry);
+    }
+
+    function resetDailyStats() {
+        gameState.completedSteps = [];
+        gameState.sleepData.napClaimed = false;
+        updateUI();
+        addLog("SYSTEM", "Daily stats reset manually.");
+        showNotification("آمار روزانه ریست شد.");
+    }
+
+    function hardReset() {
+        if(confirm('همه چیز حتی تاریخچه پاک میشه! مطمئنی؟')) {
+            localStorage.removeItem('stayHard_vInfinite');
+            location.reload();
+        }
+    }
+
+    function switchPage(id, nav) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(nav) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            nav.classList.add('active');
+        }
+        window.scrollTo(0,0);
+    }
+
+    function showNotification(msg) {
+        const n = document.getElementById('notification');
+        n.innerText = msg; n.classList.add('show');
+        setTimeout(() => n.classList.remove('show'), 3000);
+    }
+
+    init();
+</script>
+
+</body>
+</html>
